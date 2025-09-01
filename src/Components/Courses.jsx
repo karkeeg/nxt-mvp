@@ -52,20 +52,20 @@ const Courses = () => {
         </div>
 
         {/* Vertically Scrollable Card Grid */}
-        <div className="h-[400px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-blue-200 scrollbar-track-blue-50">
+        <div className="h-[400px] overflow-y-auto pr-2 no-scrollbar">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {departments.map((dept) => (
-              <Link
-                to={`/department/${dept.id}`}
-                key={dept.id}
-                className="bg-white border rounded-[24px] p-8 hover:shadow-xl cursor-pointer transition text-center flex flex-col items-center justify-center"
-              >
-                {getDepartmentIcon(dept.name)}
-                <span className="text-lg font-bold text-blue-700 mt-2 block">
-                  {dept.name}
-                </span>
-              </Link>
-            ))}
+          {departments.map((dept) => (
+            <Link
+              to={`/department/${dept.id}`}
+              key={dept.id}
+              className="bg-white border rounded-[24px] p-8 hover:shadow-xl cursor-pointer transition text-center flex flex-col items-center justify-center"
+            >
+              {getDepartmentIcon(dept.name)}
+              <span className="text-lg font-bold text-blue-700 mt-2 block">
+                {dept.name}
+              </span>
+            </Link>
+          ))}
           </div>
         </div>
       </div>
