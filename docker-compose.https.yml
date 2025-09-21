@@ -1,0 +1,84 @@
+version: "3.9"
+
+networks:
+  proxy:
+    external: true
+  cec_network:
+    driver: bridge
+    name: cec_network
+
+services:
+  traefik:
+    image: traefik:v2.11
+    container_name: traefik
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      # ACME (HTTP-01 on :80)
+      - --certificatesresolvers.letsencrypt.acme.email=Jhaishwar372@gmail.com
+      - --certificatesresolvers.letsencrypt.acme.storage=/acme.json
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+      # DEBUG dashboard (optional during setup)
+      - --api.insecure=true
+      - --api.dashboard=true
+      # Use STAGING first (remove after it works)
+      - --certificatesresolvers.letsencrypt.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"   # dashboard at http://SERVER_IP:8080 (for debugging)
+    volumes:
+      - /opt/traefik/acme.json:/acme.json
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - proxy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+      args:
+        - NODE_ENV=production
+        - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
+        - VITE_SUPABASE_KEY=${VITE_SUPABASE_KEY}
+    container_name: cec_frontend
+    environment:
+      - NODE_ENV=production
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - proxy
+      - cec_network
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+
+      # HTTP → redirect to HTTPS
+      - traefik.http.routers.cec-http.rule=Host(`cecntiportal.com`) || Host(`www.cecntiportal.com`)
+      - traefik.http.routers.cec-http.entrypoints=web
+      - traefik.http.routers.cec-http.middlewares=cec-redirect-to-https
+      - traefik.http.middlewares.cec-redirect-to-https.redirectscheme.scheme=https
+
+      # HTTPS → your app
+      - traefik.http.routers.cec.rule=Host(`cecntiportal.com`) || Host(`www.cecntiportal.com`)
+      - traefik.http.routers.cec.entrypoints=websecure
+      - traefik.http.routers.cec.tls=true
+      - traefik.http.routers.cec.tls.certresolver=letsencrypt
+
+      # Container's internal port (change if not 80)
+      - traefik.http.services.cec.loadbalancer.server.port=80
+
+
+
+    # If your app doesn't have /health, change to: ["CMD","wget","-qO-","http://localhost:80/"] 
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s

@@ -1,5 +1,27 @@
+version: "3.9"
+
 services:
-  # React Frontend Application
+  traefik:
+    image: traefik:v2.11
+    container_name: traefik
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.letsencrypt.acme.email=goyalhemant5346@gmail.com
+      - --certificatesresolvers.letsencrypt.acme.storage=/acme.json
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /opt/traefik/acme.json:/acme.json
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - proxy
+
   frontend:
     build:
       context: .
@@ -10,19 +32,26 @@ services:
         - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
         - VITE_SUPABASE_KEY=${VITE_SUPABASE_KEY}
     container_name: cec_frontend
-    ports:
-      - "3000:80"
     environment:
       - NODE_ENV=production
     env_file:
       - .env
     restart: unless-stopped
     networks:
+      - proxy
       - cec_network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`localhost`)"
-      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+      - traefik.docker.network=proxy
+      - "traefik.http.routers.cec.rule=Host(`cecntiportal.com`) || Host(`www.cecntiportal.com`)"
+      - traefik.http.routers.cec-http.rule=Host(`cecntiportal.com`) || Host(`www.cecntiportal.com`)
+      - traefik.http.routers.cec-http.entrypoints=web
+      - traefik.http.routers.cec-http.middlewares=cec-redirect-to-https
+      - traefik.http.middlewares.cec-redirect-to-https.redirectscheme.scheme=https
+      - "traefik.http.routers.cec.entrypoints=websecure"
+      - "traefik.http.routers.cec.tls=true"
+      - "traefik.http.routers.cec.tls.certresolver=letsencrypt"
+      - "traefik.http.services.cec.loadbalancer.server.port=80"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/health"]
       interval: 30s
@@ -30,31 +59,9 @@ services:
       retries: 3
       start_period: 30s
 
-  # Development service (optional - for development mode)
-  frontend-dev:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-      target: development
-    container_name: cec_frontend_dev
-    ports:
-      - "5173:5173"
-    volumes:
-      - .:/app
-      - /app/node_modules
-    environment:
-      - NODE_ENV=development
-      - VITE_DEV_SERVER_HOST=0.0.0.0
-    networks:
-      - cec_network
-    profiles:
-      - dev
-
 networks:
+  proxy:
+    external: true
   cec_network:
     driver: bridge
     name: cec_network
-
-volumes:
-  node_modules:
-    driver: local
