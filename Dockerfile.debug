@@ -1,0 +1,53 @@
+# Debug Dockerfile for React application
+FROM node:20-alpine AS build
+
+# Set working directory
+WORKDIR /app
+
+# Accept build arguments
+ARG NODE_ENV=production
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_KEY
+
+# Set environment variables from build args
+ENV NODE_ENV=$NODE_ENV
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL
+ENV VITE_SUPABASE_KEY=$VITE_SUPABASE_KEY
+
+# Copy package files first
+COPY package*.json ./
+
+# Install dependencies ensuring dev dependencies are included
+RUN npm install --include=dev
+
+# Copy source code
+COPY . .
+
+# Debug: Check if vite is now available
+RUN ls -la node_modules/.bin/ | grep vite || echo "Vite still not found"
+RUN npm list vite || echo "Vite not in package list"
+
+# Try using npx instead of direct vite command
+RUN npx vite build
+
+# Production stage - serve with nginx
+FROM nginx:alpine AS production
+
+# Install curl for health checks
+RUN apk add --no-cache curl
+
+# Copy custom nginx config
+COPY nginx.conf /etc/nginx/nginx.conf
+
+# Copy built application from build stage
+COPY --from=build /app/dist /usr/share/nginx/html
+
+# Expose port
+EXPOSE 80
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:80/health || exit 1
+
+# Start nginx
+CMD ["nginx", "-g", "daemon off;"]
