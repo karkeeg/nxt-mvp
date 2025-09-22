@@ -5,7 +5,7 @@ import React, {
   useMemo,
   useCallback,
 } from "react";
-import Swal from 'sweetalert2';
+import Swal from "sweetalert2";
 import {
   PieChart,
   Pie,
@@ -122,40 +122,46 @@ const FeeDashboard = () => {
   );
 
   // Function to group fees by student
-  const groupFeesByStudent = useCallback((fees) => {
-    const grouped = fees.reduce((acc, fee) => {
-      const student = studentMap.get(fee.student_id);
-      if (!student) return acc;
-      
-      const key = `${fee.student_id}-${student.year}`;
-      
-      if (!acc[key]) {
-        acc[key] = {
-          student_id: fee.student_id,
-          student_name: `${student.first_name} ${student.last_name}`,
-          year: student.year,
-          totalAmount: 0,
-          totalPaidAmount: 0,
-          fees: [],
-          overallStatus: 'paid'
-        };
-      }
-      
-      acc[key].totalAmount += Number(fee.amount);
-      acc[key].totalPaidAmount += Number(fee.paid_amount || 0);
-      acc[key].fees.push(fee);
-      
-      if (fee.status === 'overdue' || fee.status === 'unpaid') {
-        acc[key].overallStatus = fee.status;
-      } else if (fee.status === 'partial' && acc[key].overallStatus === 'paid') {
-        acc[key].overallStatus = 'partial';
-      }
-      
-      return acc;
-    }, {});
-    
-    return Object.values(grouped);
-  }, [studentMap]);
+  const groupFeesByStudent = useCallback(
+    (fees) => {
+      const grouped = fees.reduce((acc, fee) => {
+        const student = studentMap.get(fee.student_id);
+        if (!student) return acc;
+
+        const key = `${fee.student_id}-${student.year}`;
+
+        if (!acc[key]) {
+          acc[key] = {
+            student_id: fee.student_id,
+            student_name: `${student.first_name} ${student.last_name}`,
+            year: student.year,
+            totalAmount: 0,
+            totalPaidAmount: 0,
+            fees: [],
+            overallStatus: "paid",
+          };
+        }
+
+        acc[key].totalAmount += Number(fee.amount);
+        acc[key].totalPaidAmount += Number(fee.paid_amount || 0);
+        acc[key].fees.push(fee);
+
+        if (fee.status === "overdue" || fee.status === "unpaid") {
+          acc[key].overallStatus = fee.status;
+        } else if (
+          fee.status === "partial" &&
+          acc[key].overallStatus === "paid"
+        ) {
+          acc[key].overallStatus = "partial";
+        }
+
+        return acc;
+      }, {});
+
+      return Object.values(grouped);
+    },
+    [studentMap]
+  );
 
   useEffect(() => {
     const fetchData = async () => {
@@ -399,7 +405,7 @@ const FeeDashboard = () => {
   const GroupedFeeTable = ({ fees }) => {
     const [expandedStudents, setExpandedStudents] = useState(new Set());
     const groupedFees = groupFeesByStudent(fees);
-    
+
     const toggleExpanded = (studentKey) => {
       const newExpanded = new Set(expandedStudents);
       if (newExpanded.has(studentKey)) {
@@ -409,13 +415,13 @@ const FeeDashboard = () => {
       }
       setExpandedStudents(newExpanded);
     };
-    
+
     return (
       <div className="bg-white rounded-lg shadow p-6">
         <h3 className="text-lg font-bold text-gray-800 mb-4">
           Student Fee Summary ({groupedFees.length} students)
         </h3>
-        
+
         <div className="overflow-x-auto">
           <table className="min-w-full bg-white">
             <thead className="bg-gray-50 sticky top-0 z-10">
@@ -434,158 +440,176 @@ const FeeDashboard = () => {
           <div className="max-h-96 overflow-y-auto">
             <table className="min-w-full bg-white">
               <tbody>
-              {groupedFees.map((studentFee) => {
-                const studentKey = `${studentFee.student_id}-${studentFee.year}`;
-                const isExpanded = expandedStudents.has(studentKey);
-                const balance = studentFee.totalAmount - studentFee.totalPaidAmount;
-                
-                return (
-                  <React.Fragment key={studentKey}>
-                    {/* Main student row */}
-                    <tr className="border-b hover:bg-gray-50 bg-blue-50">
-                      <td className="px-4 py-2">
-                        <button
-                          onClick={() => toggleExpanded(studentKey)}
-                          className="w-6 h-6 flex items-center justify-center bg-blue-500 text-white rounded text-sm hover:bg-blue-600"
-                        >
-                          {isExpanded ? '−' : '+'}
-                        </button>
-                      </td>
-                      <td className="px-4 py-2 font-semibold">
-                        {studentFee.student_name}
-                      </td>
-                      <td className="px-4 py-2">{studentFee.year}</td>
-                      <td className="px-4 py-2 font-semibold">
-                        Rs. {studentFee.totalAmount}
-                      </td>
-                      <td className="px-4 py-2 text-green-600 font-semibold">
-                        Rs. {studentFee.totalPaidAmount}
-                      </td>
-                      <td className="px-4 py-2 font-semibold">
-                        <span className={balance > 0 ? 'text-red-600' : 'text-green-600'}>
-                          Rs. {balance}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2">
-                        <span
-                          className={`px-2 py-1 rounded text-xs font-semibold ${
-                            studentFee.overallStatus === "paid"
-                              ? "bg-green-100 text-green-800"
-                              : studentFee.overallStatus === "partial"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : studentFee.overallStatus === "overdue"
-                              ? "bg-red-100 text-red-800"
-                              : "bg-gray-100 text-gray-800"
-                          }`}
-                        >
-                          {studentFee.overallStatus.toUpperCase()}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2">
-                        <button
-                          onClick={() => toggleExpanded(studentKey)}
-                          className="text-blue-600 hover:text-blue-800 text-sm"
-                        >
-                          {isExpanded ? 'Hide Details' : `View ${studentFee.fees.length} Fees`}
-                        </button>
-                      </td>
-                    </tr>
-                    
-                    {/* Expanded fee details */}
-                    {isExpanded && (
-                      <tr>
-                        <td colSpan="8" className="p-0">
-                          <div className="bg-gray-100 px-4 py-2">
-                            <div className="font-semibold text-gray-700">
-                              Fee Details for {studentFee.student_name}: ({studentFee.fees.length} fees)
-                            </div>
-                          </div>
-                          <div className="max-h-80 overflow-y-auto">
-                            <table className="min-w-full">
-                              <tbody>
-                                {studentFee.fees.map((fee, feeIndex) => (
-                                  <tr key={fee.id || feeIndex} className="bg-gray-50 border-b hover:bg-gray-100">
-                                    <td className="px-4 py-2 w-8"></td>
-                                    <td className="px-4 py-2 text-sm pl-8">
-                                      Fee #{feeIndex + 1}
-                                      {fee.notes && (
-                                        <div className="text-xs text-gray-500 mt-1">
-                                          {fee.notes}
-                                        </div>
-                                      )}
-                                    </td>
-                                    <td className="px-4 py-2 text-sm">
-                                      Due: {fee.due_date}
-                                    </td>
-                                    <td className="px-4 py-2 text-sm">
-                                      Rs. {fee.amount}
-                                    </td>
-                                    <td className="px-4 py-2 text-sm">
-                                      {fee.paid_amount ? `Rs. ${fee.paid_amount}` : '-'}
-                                      {fee.paid_date && (
-                                        <div className="text-xs text-gray-500 mt-1">
-                                          Paid: {fee.paid_date}
-                                        </div>
-                                      )}
-                                    </td>
-                                    <td className="px-4 py-2 text-sm">
-                                      Rs. {fee.amount - (fee.paid_amount || 0)}
-                                    </td>
-                                    <td className="px-4 py-2">
-                                      <span
-                                        className={`px-2 py-1 rounded text-xs font-semibold ${
-                                          fee.status === "paid"
-                                            ? "bg-green-100 text-green-800"
-                                            : fee.status === "partial"
-                                            ? "bg-yellow-100 text-yellow-800"
-                                            : fee.status === "overdue"
-                                            ? "bg-red-100 text-red-800"
-                                            : "bg-gray-100 text-gray-800"
-                                        }`}
-                                      >
-                                        {fee.status.toUpperCase()}
-                                      </span>
-                                    </td>
-                                    <td className="px-4 py-2">
-                                      <div className="flex gap-2">
-                                        <button
-                                          onClick={() => {
-                                            const feeIndex = fees.findIndex(f => f.id === fee.id);
-                                            handleOpenModal(feeIndex);
-                                          }}
-                                          className="text-blue-600 hover:text-blue-800 text-sm"
-                                          title="Edit Fee"
-                                        >
-                                          <FaEdit />
-                                        </button>
-                                        <button
-                                          onClick={() => {
-                                            const feeIndex = fees.findIndex(f => f.id === fee.id);
-                                            handleDelete(feeIndex);
-                                          }}
-                                          className="text-red-600 hover:text-red-800 text-sm"
-                                          title="Delete Fee"
-                                        >
-                                          <FaTrash />
-                                        </button>
-                                      </div>
-                                    </td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
+                {groupedFees.map((studentFee) => {
+                  const studentKey = `${studentFee.student_id}-${studentFee.year}`;
+                  const isExpanded = expandedStudents.has(studentKey);
+                  const balance =
+                    studentFee.totalAmount - studentFee.totalPaidAmount;
+
+                  return (
+                    <React.Fragment key={studentKey}>
+                      {/* Main student row */}
+                      <tr className="border-b hover:bg-gray-50 bg-blue-50">
+                        <td className="px-4 py-2">
+                          <button
+                            onClick={() => toggleExpanded(studentKey)}
+                            className="w-6 h-6 flex items-center justify-center bg-blue-500 text-white rounded text-sm hover:bg-blue-600"
+                          >
+                            {isExpanded ? "−" : "+"}
+                          </button>
+                        </td>
+                        <td className="px-4 py-2 font-semibold">
+                          {studentFee.student_name}
+                        </td>
+                        <td className="px-4 py-2">{studentFee.year}</td>
+                        <td className="px-4 py-2 font-semibold">
+                          Rs. {studentFee.totalAmount}
+                        </td>
+                        <td className="px-4 py-2 text-green-600 font-semibold">
+                          Rs. {studentFee.totalPaidAmount}
+                        </td>
+                        <td className="px-4 py-2 font-semibold">
+                          <span
+                            className={
+                              balance > 0 ? "text-red-600" : "text-green-600"
+                            }
+                          >
+                            Rs. {balance}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2">
+                          <span
+                            className={`px-2 py-1 rounded text-xs font-semibold ${
+                              studentFee.overallStatus === "paid"
+                                ? "bg-green-100 text-green-800"
+                                : studentFee.overallStatus === "partial"
+                                ? "bg-yellow-100 text-yellow-800"
+                                : studentFee.overallStatus === "overdue"
+                                ? "bg-red-100 text-red-800"
+                                : "bg-gray-100 text-gray-800"
+                            }`}
+                          >
+                            {studentFee.overallStatus.toUpperCase()}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2">
+                          <button
+                            onClick={() => toggleExpanded(studentKey)}
+                            className="text-blue-600 hover:text-blue-800 text-sm"
+                          >
+                            {isExpanded
+                              ? "Hide Details"
+                              : `View ${studentFee.fees.length} Fees`}
+                          </button>
                         </td>
                       </tr>
-                    )}
-                  </React.Fragment>
-                );
-              })}
+
+                      {/* Expanded fee details */}
+                      {isExpanded && (
+                        <tr>
+                          <td colSpan="8" className="p-0">
+                            <div className="bg-gray-100 px-4 py-2">
+                              <div className="font-semibold text-gray-700">
+                                Fee Details for {studentFee.student_name}: (
+                                {studentFee.fees.length} fees)
+                              </div>
+                            </div>
+                            <div className="max-h-80 overflow-y-auto">
+                              <table className="min-w-full">
+                                <tbody>
+                                  {studentFee.fees.map((fee, feeIndex) => (
+                                    <tr
+                                      key={fee.id || feeIndex}
+                                      className="bg-gray-50 border-b hover:bg-gray-100"
+                                    >
+                                      <td className="px-4 py-2 w-8"></td>
+                                      <td className="px-4 py-2 text-sm pl-8">
+                                        Fee #{feeIndex + 1}
+                                        {fee.notes && (
+                                          <div className="text-xs text-gray-500 mt-1">
+                                            {fee.notes}
+                                          </div>
+                                        )}
+                                      </td>
+                                      <td className="px-4 py-2 text-sm">
+                                        Due: {fee.due_date}
+                                      </td>
+                                      <td className="px-4 py-2 text-sm">
+                                        Rs. {fee.amount}
+                                      </td>
+                                      <td className="px-4 py-2 text-sm">
+                                        {fee.paid_amount
+                                          ? `Rs. ${fee.paid_amount}`
+                                          : "-"}
+                                        {fee.paid_date && (
+                                          <div className="text-xs text-gray-500 mt-1">
+                                            Paid: {fee.paid_date}
+                                          </div>
+                                        )}
+                                      </td>
+                                      <td className="px-4 py-2 text-sm">
+                                        Rs.{" "}
+                                        {fee.amount - (fee.paid_amount || 0)}
+                                      </td>
+                                      <td className="px-4 py-2">
+                                        <span
+                                          className={`px-2 py-1 rounded text-xs font-semibold ${
+                                            fee.status === "paid"
+                                              ? "bg-green-100 text-green-800"
+                                              : fee.status === "partial"
+                                              ? "bg-yellow-100 text-yellow-800"
+                                              : fee.status === "overdue"
+                                              ? "bg-red-100 text-red-800"
+                                              : "bg-gray-100 text-gray-800"
+                                          }`}
+                                        >
+                                          {fee.status.toUpperCase()}
+                                        </span>
+                                      </td>
+                                      <td className="px-4 py-2">
+                                        <div className="flex gap-2">
+                                          <button
+                                            onClick={() => {
+                                              const feeIndex = fees.findIndex(
+                                                (f) => f.id === fee.id
+                                              );
+                                              handleOpenModal(feeIndex);
+                                            }}
+                                            className="text-blue-600 hover:text-blue-800 text-sm"
+                                            title="Edit Fee"
+                                          >
+                                            <FaEdit />
+                                          </button>
+                                          <button
+                                            onClick={() => {
+                                              const feeIndex = fees.findIndex(
+                                                (f) => f.id === fee.id
+                                              );
+                                              handleDelete(feeIndex);
+                                            }}
+                                            className="text-red-600 hover:text-red-800 text-sm"
+                                            title="Delete Fee"
+                                          >
+                                            <FaTrash />
+                                          </button>
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
-        
+
         {groupedFees.length === 0 && (
           <div className="text-gray-400 text-center py-8">
             No fee records found.
@@ -626,10 +650,10 @@ const FeeDashboard = () => {
       e.preventDefault();
       if (!form.student_id || !form.amount || !form.due_date) {
         Swal.fire({
-          icon: 'warning',
-          title: 'Required Fields',
-          text: 'Student, amount, and due date are required.',
-          customClass: { container: 'swal-small' }
+          icon: "warning",
+          title: "Required Fields",
+          text: "Student, amount, and due date are required.",
+          customClass: { container: "swal-small" },
         });
         return;
       }
@@ -659,10 +683,10 @@ const FeeDashboard = () => {
         const { error } = await updateFee(feeId, feeData);
         if (error) {
           Swal.fire({
-            icon: 'error',
-            title: 'Update Failed',
-            text: 'Failed to update fee: ' + error.message,
-            customClass: { container: 'swal-small' }
+            icon: "error",
+            title: "Update Failed",
+            text: "Failed to update fee: " + error.message,
+            customClass: { container: "swal-small" },
           });
           return;
         }
@@ -674,10 +698,10 @@ const FeeDashboard = () => {
         const { error } = await createFee(feeData);
         if (error) {
           Swal.fire({
-            icon: 'error',
-            title: 'Add Failed',
-            text: 'Failed to add fee: ' + error.message,
-            customClass: { container: 'swal-small' }
+            icon: "error",
+            title: "Add Failed",
+            text: "Failed to add fee: " + error.message,
+            customClass: { container: "swal-small" },
           });
           return;
         }
@@ -719,41 +743,40 @@ const FeeDashboard = () => {
   const handleDelete = useCallback(
     async (idx) => {
       Swal.fire({
-        title: 'Are you sure?',
+        title: "Are you sure?",
         text: "You won't be able to revert this!",
-        icon: 'warning',
+        icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!',
-        customClass: { container: 'swal-small' }
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Yes, delete it!",
+        customClass: { container: "swal-small" },
       }).then(async (result) => {
         if (result.isConfirmed) {
           const feeId = fees[idx].id;
           const { error } = await updateFee(feeId, { status: "deleted" });
           if (error) {
             Swal.fire({
-              icon: 'error',
-              title: 'Delete Failed',
-              text: 'Failed to delete fee: ' + error.message,
-              customClass: { container: 'swal-small' }
+              icon: "error",
+              title: "Delete Failed",
+              text: "Failed to delete fee: " + error.message,
+              customClass: { container: "swal-small" },
             });
             return;
           }
           const updatedFees = fees.filter((_, i) => i !== idx);
           setFees(updatedFees);
           Swal.fire({
-            icon: 'success',
-            title: 'Deleted!',
-            text: 'Fee has been deleted.',
-            customClass: { container: 'swal-small' }
+            icon: "success",
+            title: "Deleted!",
+            text: "Fee has been deleted.",
+            customClass: { container: "swal-small" },
           });
         }
       });
     },
     [fees]
   );
-  
 
   const exportToCSV = useCallback(() => {
     const headers = [
@@ -834,7 +857,7 @@ const FeeDashboard = () => {
           >
             Add Fee
           </button>
-          
+
           <button
             onClick={exportToCSV}
             className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
@@ -957,17 +980,41 @@ const FeeDashboard = () => {
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={memoizedData.barData}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" tick={{ fontSize: 12 }} axisLine={false} label={{ value: 'Category', position: 'insideBottom', offset: 0 }} />
-              <YAxis tick={{ fontSize: 12 }} tickFormatter={(value) => {
-                const n = Number(value) || 0;
-                const m = n / 1_000_000;
-                return `${parseFloat(m.toFixed(2))}M`;
-              }}>
-                <Label value="Amount (Rs., millions)" angle={-90} position="insideLeft" style={{ textAnchor: 'middle' }} />
+              <XAxis
+                dataKey="name"
+                tick={{ fontSize: 12 }}
+                axisLine={false}
+                label={{
+                  value: "Category",
+                  position: "insideBottom",
+                  offset: 0,
+                }}
+              />
+              <YAxis
+                tick={{ fontSize: 12 }}
+                tickFormatter={(value) => {
+                  const n = Number(value) || 0;
+                  const m = n / 1_000_000;
+                  return `${parseFloat(m.toFixed(2))}M`;
+                }}
+              >
+                <Label
+                  value="Amount (Rs., millions)"
+                  angle={-90}
+                  position="insideLeft"
+                  style={{ textAnchor: "middle" }}
+                />
               </YAxis>
-              <Tooltip formatter={(value) => `Rs. ${Number(value).toLocaleString()}`} />
+              <Tooltip
+                formatter={(value) => `Rs. ${Number(value).toLocaleString()}`}
+              />
               <Legend />
-              <Bar dataKey="value" fill="#3B82F6" name="Amount" radius={[6, 6, 0, 0]} />
+              <Bar
+                dataKey="value"
+                fill="#3B82F6"
+                name="Amount"
+                radius={[6, 6, 0, 0]}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1063,11 +1110,16 @@ const FeeDashboard = () => {
 
       {/* Modal */}
       {showModal && (
-        <Modal onClose={() => setShowModal(false)}>
-          <div className="bg-white p-6 rounded-lg max-w-md w-full">
-            <h2 className="text-xl font-bold mb-4">
+        <Modal
+          size="sm"
+          title={
+            <h2 className="text-xl font-bold">
               {editIndex !== null ? "Edit Fee" : "Add New Fee"}
             </h2>
+          }
+          onClose={() => setShowModal(false)}
+        >
+          <div className="bg-white p-4 rounded-lg max-w-md w-full">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-1">
@@ -1107,19 +1159,34 @@ const FeeDashboard = () => {
                   required
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">
-                  Due Date
-                </label>
-                <input
-                  type="date"
-                  name="due_date"
-                  value={form.due_date}
-                  onChange={handleChange}
-                  className="w-full border rounded px-3 py-2"
-                  required
-                />
+              <div className="flex gap-4">
+                <div className="w-1/2">
+                  <label className="block text-sm font-medium mb-1">
+                    Due Date
+                  </label>
+                  <input
+                    type="date"
+                    name="due_date"
+                    value={form.due_date}
+                    onChange={handleChange}
+                    className="w-full border rounded px-3 py-2"
+                    required
+                  />
+                </div>
+                <div className="w-1/2">
+                  <label className="block text-sm font-medium mb-1">
+                    Paid Date
+                  </label>
+                  <input
+                    type="date"
+                    name="paid_date"
+                    value={form.paid_date}
+                    onChange={handleChange}
+                    className="w-full border rounded px-3 py-2"
+                  />
+                </div>
               </div>
+
               <div>
                 <label className="block text-sm font-medium mb-1">
                   Paid Amount
@@ -1132,18 +1199,7 @@ const FeeDashboard = () => {
                   className="w-full border rounded px-3 py-2"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">
-                  Paid Date
-                </label>
-                <input
-                  type="date"
-                  name="paid_date"
-                  value={form.paid_date}
-                  onChange={handleChange}
-                  className="w-full border rounded px-3 py-2"
-                />
-              </div>
+
               <div>
                 <label className="block text-sm font-medium mb-1">Notes</label>
                 <textarea

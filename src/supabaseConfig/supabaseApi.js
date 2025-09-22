@@ -13,7 +13,7 @@ const isTransient = (error) => {
     msg.includes("timeout") ||
     msg.includes("network") ||
     msg.includes("fetch") ||
-    msg.includes("5") // rough 5xx hint
+    msg.includes("5")
   );
 };
 
@@ -60,7 +60,8 @@ export const fetchNotices = async (limit = 10000, offset = 0, options = {}) => {
     .select("*")
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
-  if (options?.signal && query.abortSignal) query = query.abortSignal(options.signal);
+  if (options?.signal && query.abortSignal)
+    query = query.abortSignal(options.signal);
   const { data, error } = await withRetry(() => query);
   if (error) throw error;
   return data;
@@ -115,7 +116,11 @@ export const fetchMoreDownloadFiles = async (excludeCategoryId, limit = 3) => {
 };
 
 // ------------------- DEPARTMENTS -------------------
-export const fetchDepartments = async (limit = 10000, offset = 0, options = {}) => {
+export const fetchDepartments = async (
+  limit = 10000,
+  offset = 0,
+  options = {}
+) => {
   let query = supabase
     .from("departments")
     .select(
@@ -123,7 +128,8 @@ export const fetchDepartments = async (limit = 10000, offset = 0, options = {}) 
     )
     .order("name", { ascending: true })
     .range(offset, offset + limit - 1);
-  if (options?.signal && query.abortSignal) query = query.abortSignal(options.signal);
+  if (options?.signal && query.abortSignal)
+    query = query.abortSignal(options.signal);
   const { data, error } = await withRetry(() => query);
   if (error) throw error;
   return data;
@@ -153,7 +159,11 @@ export const createDepartment = async (department, actor) => {
     .from("departments")
     .insert([department]);
   if (error) throw error;
-  await logActivitySafe(`Department "${department.name}" created.`, "department", actor);
+  await logActivitySafe(
+    `Department "${department.name}" created.`,
+    "department",
+    actor
+  );
   return data;
 };
 
@@ -170,10 +180,7 @@ export const updateDepartment = async (id, updates, actor) => {
 
 // Delete a department by id
 export const deleteDepartment = async (id, actor) => {
-  const { error } = await supabase
-    .from("departments")
-    .delete()
-    .eq("id", id);
+  const { error } = await supabase.from("departments").delete().eq("id", id);
   if (!error) {
     await logActivitySafe(`Department id=${id} deleted.`, "department", actor);
   }
@@ -187,7 +194,11 @@ export const updateStudentProfile = async (studentId, updates, actor) => {
     .update(updates)
     .eq("id", studentId);
   if (!error) {
-    await logActivitySafe(`Student id=${studentId} profile updated.`, "student", actor);
+    await logActivitySafe(
+      `Student id=${studentId} profile updated.`,
+      "student",
+      actor
+    );
   }
   return { data, error };
 };
@@ -232,7 +243,11 @@ export const updateAdminProfile = async (adminId, updates, actor) => {
     .update(updates)
     .eq("id", adminId);
   if (!error) {
-    await logActivitySafe(`Admin id=${adminId} profile updated.`, "admin", actor);
+    await logActivitySafe(
+      `Admin id=${adminId} profile updated.`,
+      "admin",
+      actor
+    );
   }
   return { data, error };
 };
@@ -243,16 +258,25 @@ export const updateTeacherProfile = async (teacherId, updates, actor) => {
     .update(updates)
     .eq("id", teacherId);
   if (!error) {
-    await logActivitySafe(`Teacher id=${teacherId} profile updated.`, "teacher", actor);
+    await logActivitySafe(
+      `Teacher id=${teacherId} profile updated.`,
+      "teacher",
+      actor
+    );
   }
   return { data, error };
 };
-export const fetchTeachers = async (limit = 10000, offset = 0, options = {}) => {
+export const fetchTeachers = async (
+  limit = 10000,
+  offset = 0,
+  options = {}
+) => {
   let query = supabase
     .from("teachers")
     .select("*, department:teacher_department(id, name)")
     .range(offset, offset + limit - 1);
-  if (options?.signal && query.abortSignal) query = query.abortSignal(options.signal);
+  if (options?.signal && query.abortSignal)
+    query = query.abortSignal(options.signal);
   const { data, error } = await withRetry(() => query);
   if (error) throw error;
   return data;
@@ -280,7 +304,12 @@ export const deleteTeacher = async (teacherId, actor) => {
 };
 
 // ------------------- ASSIGNMENTS -------------------
-export const fetchAssignments = async (filters = {}, limit = 10000, offset = 0, options = {}) => {
+export const fetchAssignments = async (
+  filters = {},
+  limit = 10000,
+  offset = 0,
+  options = {}
+) => {
   let query = supabase
     .from("assignments")
     .select(
@@ -292,13 +321,19 @@ export const fetchAssignments = async (filters = {}, limit = 10000, offset = 0, 
   if (filters.class_id) query = query.eq("class_id", filters.class_id);
   if (filters.semester) query = query.eq("semester", filters.semester);
   query = query.order("due_date", { ascending: true });
-  if (options?.signal && query.abortSignal) query = query.abortSignal(options.signal);
+  if (options?.signal && query.abortSignal)
+    query = query.abortSignal(options.signal);
   const { data, error } = await withRetry(() => query);
   if (error) throw error;
   return data;
 };
 
-export const fetchAssignmentSubmissions = async (assignmentId, limit = 10000, offset = 0, options = {}) => {
+export const fetchAssignmentSubmissions = async (
+  assignmentId,
+  limit = 10000,
+  offset = 0,
+  options = {}
+) => {
   let query = supabase
     .from("submissions")
     .select(
@@ -308,7 +343,8 @@ export const fetchAssignmentSubmissions = async (assignmentId, limit = 10000, of
   if (assignmentId) {
     query = query.eq("assignment_id", assignmentId);
   }
-  if (options?.signal && query.abortSignal) query = query.abortSignal(options.signal);
+  if (options?.signal && query.abortSignal)
+    query = query.abortSignal(options.signal);
   const { data, error } = await withRetry(() => query);
   if (error) throw error;
   return data;
@@ -367,7 +403,11 @@ export const createAttendance = async (records, actor) => {
   // records: array of { student_id, subject_id, date, status, note, teacher_id, class_id, created_at }
   const { error } = await supabase.from("attendance").insert(records);
   if (!error) {
-    await logActivitySafe(`Attendance inserted for ${records.length} record(s).`, "attendance", actor);
+    await logActivitySafe(
+      `Attendance inserted for ${records.length} record(s).`,
+      "attendance",
+      actor
+    );
   }
   return error;
 };
@@ -380,7 +420,11 @@ export const updateAttendance = async (attendanceId, updates, actor) => {
     .update(updates)
     .eq("id", attendanceId);
   if (!error) {
-    await logActivitySafe(`Attendance id=${attendanceId} updated.`, "attendance", actor);
+    await logActivitySafe(
+      `Attendance id=${attendanceId} updated.`,
+      "attendance",
+      actor
+    );
   }
   return error;
 };
@@ -407,7 +451,8 @@ export const fetchGalleryItems = async (limit, offset = 0, options = {}) => {
   if (typeof limit === "number" && limit > 0) {
     query = query.range(offset, offset + limit - 1);
   }
-  if (options?.signal && query.abortSignal) query = query.abortSignal(options.signal);
+  if (options?.signal && query.abortSignal)
+    query = query.abortSignal(options.signal);
   const { data, error } = await withRetry(() => query);
   if (error) throw error;
   return data;
@@ -417,7 +462,11 @@ export const addGalleryItems = async (items, actor) => {
   // items: [{ title, description, image_url, created_at }]
   const { data, error } = await supabase.from("gallery").insert(items);
   if (!error) {
-    await logActivitySafe(`Gallery: ${items?.length || 0} item(s) added.`, "gallery", actor);
+    await logActivitySafe(
+      `Gallery: ${items?.length || 0} item(s) added.`,
+      "gallery",
+      actor
+    );
   }
   return { data, error };
 };
@@ -430,7 +479,8 @@ export const fetchClasses = async (limit = 10000, offset = 0, options = {}) => {
       `class_id, name, subject:subject_id(name), room_no, teacher:teacher_id (first_name, middle_name, last_name), schedule,year, semester, capacity, department_id, description`
     )
     .range(offset, offset + limit - 1);
-  if (options?.signal && query.abortSignal) query = query.abortSignal(options.signal);
+  if (options?.signal && query.abortSignal)
+    query = query.abortSignal(options.signal);
   const { data, error } = await withRetry(() => query);
   if (error) throw error;
   return data;
@@ -533,7 +583,11 @@ export const createAssignment = async (assignment, actor) => {
     .from("assignments")
     .insert([assignment]);
   if (!error) {
-    await logActivitySafe(`Assignment "${assignment.title}" created.`, "assignment", actor);
+    await logActivitySafe(
+      `Assignment "${assignment.title}" created.`,
+      "assignment",
+      actor
+    );
   }
   return { data, error };
 };
@@ -543,7 +597,11 @@ export const deleteAssignment = async (assignmentId, actor) => {
     .delete()
     .eq("id", assignmentId);
   if (!error) {
-    await logActivitySafe(`Assignment id=${assignmentId} deleted.`, "assignment", actor);
+    await logActivitySafe(
+      `Assignment id=${assignmentId} deleted.`,
+      "assignment",
+      actor
+    );
   }
   return error;
 };
@@ -557,7 +615,11 @@ export const updateAssignmentSubmissionGrade = async (
     .update(updates)
     .eq("id", submissionId);
   if (!error) {
-    await logActivitySafe(`Submission id=${submissionId} updated by grading.`, "submission", actor);
+    await logActivitySafe(
+      `Submission id=${submissionId} updated by grading.`,
+      "submission",
+      actor
+    );
   }
   return error;
 };
@@ -567,7 +629,11 @@ export const updateAssignment = async (assignmentId, updates, actor) => {
     .update(updates)
     .eq("id", assignmentId);
   if (!error) {
-    await logActivitySafe(`Assignment id=${assignmentId} updated.`, "assignment", actor);
+    await logActivitySafe(
+      `Assignment id=${assignmentId} updated.`,
+      "assignment",
+      actor
+    );
   }
   return error;
 };
@@ -593,22 +659,23 @@ export const getStudentsByTeacher = async (teacherId) => {
   try {
     // First, get the class IDs for this teacher
     const { data: teacherClasses, error: classError } = await supabase
-      .from('classes')
-      .select('class_id')
-      .eq('teacher_id', teacherId);
-    
+      .from("classes")
+      .select("class_id")
+      .eq("teacher_id", teacherId);
+
     if (classError) throw classError;
-    
+
     if (!teacherClasses || teacherClasses.length === 0) {
       return [];
     }
-    
-    const classIds = teacherClasses.map(cls => cls.class_id);
-    
+
+    const classIds = teacherClasses.map((cls) => cls.class_id);
+
     // Then get students from student_classes table for those class IDs
     const { data, error } = await supabase
       .from("student_classes")
-      .select(`
+      .select(
+        `
         id,
         class_id,
         student_id,
@@ -622,14 +689,15 @@ export const getStudentsByTeacher = async (teacherId) => {
           gender,
           year
         )
-      `)
-      .in('class_id', classIds);
-    
+      `
+      )
+      .in("class_id", classIds);
+
     if (error) throw error;
-    
+
     // Transform the data to match the expected format
     const students = data
-      ?.map(item => ({
+      ?.map((item) => ({
         id: item.student?.id,
         first_name: item.student?.first_name,
         middle_name: item.student?.middle_name,
@@ -638,18 +706,18 @@ export const getStudentsByTeacher = async (teacherId) => {
         gender: item.student?.gender,
         year: item.student?.year,
       }))
-      .filter(student => student.id); // Filter out any null students
-    
+      .filter((student) => student.id); // Filter out any null students
+
     // Remove duplicates based on student ID
-    const uniqueStudents = students?.filter(
-      (student, index, self) =>
-        index === self.findIndex((s) => s.id === student.id)
-    ) || [];
-    
+    const uniqueStudents =
+      students?.filter(
+        (student, index, self) =>
+          index === self.findIndex((s) => s.id === student.id)
+      ) || [];
+
     return uniqueStudents;
-    
   } catch (error) {
-    console.error('Error in getStudentsByTeacher:', error);
+    console.error("Error in getStudentsByTeacher:", error);
     throw error;
   }
 };
@@ -661,7 +729,11 @@ export const updateTeacherPassword = async (teacherId, newPassword, actor) => {
     .update({ hashed_password: newPassword })
     .eq("id", teacherId);
   if (!error) {
-    await logActivitySafe(`Teacher password updated for id=${teacherId}.`, "teacher", actor);
+    await logActivitySafe(
+      `Teacher password updated for id=${teacherId}.`,
+      "teacher",
+      actor
+    );
   }
   return error;
 };
@@ -673,7 +745,11 @@ export const updateStudentPassword = async (studentId, newPassword, actor) => {
     .update({ hashed_password: newPassword })
     .eq("id", studentId);
   if (!error) {
-    await logActivitySafe(`Student password updated for id=${studentId}.`, "student", actor);
+    await logActivitySafe(
+      `Student password updated for id=${studentId}.`,
+      "student",
+      actor
+    );
   }
   return error;
 };
@@ -685,7 +761,11 @@ export const updateAdminPassword = async (adminId, newPassword, actor) => {
     .update({ hashed_password: newPassword })
     .eq("id", adminId);
   if (!error) {
-    await logActivitySafe(`Admin password updated for id=${adminId}.`, "admin", actor);
+    await logActivitySafe(
+      `Admin password updated for id=${adminId}.`,
+      "admin",
+      actor
+    );
   }
   return error;
 };
@@ -718,7 +798,11 @@ export const deleteStudent = async (idOrRegNo, actor) => {
       .eq("reg_no", idOrRegNo)
       .select("id, reg_no");
     if (!resp.error) {
-      await logActivitySafe(`Student reg_no=${idOrRegNo} deleted.`, "student", actor);
+      await logActivitySafe(
+        `Student reg_no=${idOrRegNo} deleted.`,
+        "student",
+        actor
+      );
     }
     return resp.error || null;
   }
@@ -731,14 +815,21 @@ export const updateStudent = async (reg_no, updates, actor) => {
     .update(updates)
     .eq("reg_no", reg_no);
   if (!error) {
-    await logActivitySafe(`Student reg_no=${reg_no} updated.`, "student", actor);
+    await logActivitySafe(
+      `Student reg_no=${reg_no} updated.`,
+      "student",
+      actor
+    );
   }
   return error;
 };
 export const createStudent = async (student, actor) => {
   const { data, error } = await supabase.from("students").insert([student]);
   if (!error) {
-    const name = [student.first_name, student.last_name].filter(Boolean).join(" ") || student.reg_no || "student";
+    const name =
+      [student.first_name, student.last_name].filter(Boolean).join(" ") ||
+      student.reg_no ||
+      "student";
     await logActivitySafe(`Student "${name}" created.`, "student", actor);
   }
   return { data, error };
@@ -746,7 +837,10 @@ export const createStudent = async (student, actor) => {
 export const createTeacher = async (teacher, actor) => {
   const { data, error } = await supabase.from("teachers").insert([teacher]);
   if (!error) {
-    const name = [teacher.first_name, teacher.last_name].filter(Boolean).join(" ") || teacher.email || "teacher";
+    const name =
+      [teacher.first_name, teacher.last_name].filter(Boolean).join(" ") ||
+      teacher.email ||
+      "teacher";
     await logActivitySafe(`Teacher "${name}" created.`, "teacher", actor);
   }
   return { data, error };
@@ -754,7 +848,11 @@ export const createTeacher = async (teacher, actor) => {
 export const createNotice = async (notice, actor) => {
   const { data, error } = await supabase.from("notices").insert([notice]);
   if (!error) {
-    await logActivitySafe(`Notice "${notice.title}" published.`, "notice", actor);
+    await logActivitySafe(
+      `Notice "${notice.title}" published.`,
+      "notice",
+      actor
+    );
   }
   return { data, error };
 };
@@ -819,7 +917,11 @@ export const getAllFees = async () => {
 export const createFee = async (fee, actor) => {
   const { data, error } = await supabase.from("fees").insert([fee]);
   if (!error) {
-    await logActivitySafe(`Fee created for student_id=${fee.student_id}.`, "fee", actor);
+    await logActivitySafe(
+      `Fee created for student_id=${fee.student_id}.`,
+      "fee",
+      actor
+    );
   }
   return { data, error };
 };
@@ -856,7 +958,11 @@ export const updateStudentClass = async (studentId, classId, actor) => {
     .update({ class_id: classId })
     .eq("id", studentId);
   if (!res.error) {
-    await logActivitySafe(`Student id=${studentId} moved to class_id=${classId}.`, "class", actor);
+    await logActivitySafe(
+      `Student id=${studentId} moved to class_id=${classId}.`,
+      "class",
+      actor
+    );
   }
   return res;
 };
@@ -869,7 +975,11 @@ export const enrollStudentsInClass = async (studentIds, classId, actor) => {
   }));
   const { error } = await supabase.from("student_classes").insert(records);
   if (!error) {
-    await logActivitySafe(`Enrolled ${studentIds.length} student(s) to class_id=${classId}.`, "class", actor);
+    await logActivitySafe(
+      `Enrolled ${studentIds.length} student(s) to class_id=${classId}.`,
+      "class",
+      actor
+    );
   }
   return error;
 };
@@ -877,7 +987,11 @@ export const enrollStudentsInClass = async (studentIds, classId, actor) => {
 export const createClass = async (classData, actor) => {
   const res = await supabase.from("classes").insert([classData]);
   if (!res.error) {
-    await logActivitySafe(`Class "${classData.name || classData.class_id}" created.`, "class", actor);
+    await logActivitySafe(
+      `Class "${classData.name || classData.class_id}" created.`,
+      "class",
+      actor
+    );
   }
   return res;
 };
@@ -888,13 +1002,13 @@ export const updateClass = async (classId, updates, actor) => {
     .update(updates)
     .eq("class_id", classId)
     .select();
-  
+
   if (error) {
     console.error("Error updating class:", error);
     throw error;
   }
   await logActivitySafe(`Class id=${classId} updated.`, "class", actor);
-  
+
   return data;
 };
 
@@ -904,12 +1018,12 @@ export const getClassById = async (classId) => {
     .select("*")
     .eq("class_id", classId)
     .single();
-  
+
   if (error) {
     console.error("Error fetching class:", error);
     return null;
   }
-  
+
   return data;
 };
 
@@ -929,7 +1043,11 @@ export const removeStudentFromClass = async (studentId, classId, actor) => {
     .eq("student_id", studentId)
     .eq("class_id", classId);
   if (!error) {
-    await logActivitySafe(`Removed student_id=${studentId} from class_id=${classId}.`, "class", actor);
+    await logActivitySafe(
+      `Removed student_id=${studentId} from class_id=${classId}.`,
+      "class",
+      actor
+    );
   }
   return error;
 };
@@ -1010,11 +1128,27 @@ export const logActivity = async (message, type = "notice", user = {}) => {
 // Helper to normalize actor object and log safely (non-throwing)
 const _actorInfo = (actor) => {
   if (!actor) return { user_id: null, user_role: null, user_name: null };
-  const { id, user_id, role, user_role, name, user_name, first_name, middle_name, last_name, display_name, email } = actor || {};
+  const {
+    id,
+    user_id,
+    role,
+    user_role,
+    name,
+    user_name,
+    first_name,
+    middle_name,
+    last_name,
+    display_name,
+    email,
+  } = actor || {};
   const actorId = user_id ?? id ?? null;
   const actorRole = user_role ?? role ?? null;
   const nameParts = [first_name, middle_name, last_name].filter(Boolean);
-  const fullName = user_name ?? name ?? display_name ?? (nameParts.length ? nameParts.join(" ") : null);
+  const fullName =
+    user_name ??
+    name ??
+    display_name ??
+    (nameParts.length ? nameParts.join(" ") : null);
   const actorName = fullName || email || null;
   return { user_id: actorId, user_role: actorRole, user_name: actorName };
 };
@@ -1378,7 +1512,9 @@ export const getTeacherStudentPerformanceStats = async (teacherId) => {
   if (assignmentIds.length > 0) {
     const { data: subs, error: subsError } = await supabase
       .from("submissions")
-      .select("id, student_id, assignment_id, submitted_at, grade:grades(grade)")
+      .select(
+        "id, student_id, assignment_id, submitted_at, grade:grades(grade)"
+      )
       .in("assignment_id", assignmentIds);
     if (subsError) throw subsError;
     allSubmissions = subs || [];
@@ -1445,18 +1581,24 @@ export const getTeacherStudentPerformanceStats = async (teacherId) => {
   if (attError) throw attError;
   const attendanceByStudent = {};
   for (const a of attendanceAll || []) {
-    if (!attendanceByStudent[a.student_id]) attendanceByStudent[a.student_id] = [];
+    if (!attendanceByStudent[a.student_id])
+      attendanceByStudent[a.student_id] = [];
     attendanceByStudent[a.student_id].push(a);
   }
 
   for (const studentId of allStudents) {
     const attendance = attendanceByStudent[studentId] || [];
     if (attendance.length > 0) {
-      const presentCount = attendance.filter((a) => a.status === "present").length;
+      const presentCount = attendance.filter(
+        (a) => a.status === "present"
+      ).length;
       const totalSessions = attendance.length;
-      const attendanceRate = totalSessions > 0 ? (presentCount / totalSessions) * 100 : 0;
+      const attendanceRate =
+        totalSessions > 0 ? (presentCount / totalSessions) * 100 : 0;
       totalAttendance += attendanceRate;
-      const recentAttendance = attendance.filter((a) => new Date(a.date) >= sevenDaysAgo);
+      const recentAttendance = attendance.filter(
+        (a) => new Date(a.date) >= sevenDaysAgo
+      );
       if (recentAttendance.length > 0) {
         recentActivity++;
       }
@@ -1464,19 +1606,37 @@ export const getTeacherStudentPerformanceStats = async (teacherId) => {
     // Grades - use the pre-calculated student grade map
     const studentGrades = studentGradeMap[studentId] || [];
     if (studentGrades.length > 0) {
-      const avgGrade = studentGrades.reduce((sum, grade) => sum + grade, 0) / studentGrades.length;
+      const avgGrade =
+        studentGrades.reduce((sum, grade) => sum + grade, 0) /
+        studentGrades.length;
       const studentName = studentNameMap[studentId] || `Student ${studentId}`;
       if (avgGrade >= 85) {
         highPerformers++;
-        highPerformerNames.push({ name: studentName, averageGrade: Math.round(avgGrade) });
+        highPerformerNames.push({
+          name: studentName,
+          averageGrade: Math.round(avgGrade),
+        });
       } else if (avgGrade < 60) {
         needsAttention++;
-        needsAttentionNames.push({ name: studentName, averageGrade: Math.round(avgGrade) });
+        needsAttentionNames.push({
+          name: studentName,
+          averageGrade: Math.round(avgGrade),
+        });
       }
-      console.log(`Student ${studentName}: ${studentGrades.length} grades, avg: ${avgGrade.toFixed(2)}, grades: [${studentGrades.join(", ")} ]`);
+      console.log(
+        `Student ${studentName}: ${
+          studentGrades.length
+        } grades, avg: ${avgGrade.toFixed(2)}, grades: [${studentGrades.join(
+          ", "
+        )} ]`
+      );
       const recentSubmission = allSubmissions.find((s) => {
         const submittedAt = s.submitted_at ? new Date(s.submitted_at) : null;
-        return s.student_id === studentId && submittedAt && submittedAt >= sevenDaysAgo;
+        return (
+          s.student_id === studentId &&
+          submittedAt &&
+          submittedAt >= sevenDaysAgo
+        );
       });
       if (recentSubmission) recentActivity++;
     }
@@ -1559,7 +1719,11 @@ export const getExamItemsByCategory = async (categoryId, limit) => {
 export const createExamItem = async (exam, actor) => {
   const { data, error } = await supabase.from("exam").insert([exam]);
   if (!error) {
-    await logActivitySafe(`Exam item created (category=${exam?.category || "n/a"}).`, "exam", actor);
+    await logActivitySafe(
+      `Exam item created (category=${exam?.category || "n/a"}).`,
+      "exam",
+      actor
+    );
   }
   return { data, error };
 };
@@ -1579,10 +1743,7 @@ export const updateExamItem = async (id, updates, actor) => {
 
 // Delete an exam item by id
 export const deleteExamItem = async (id, actor) => {
-  const { data, error } = await supabase
-    .from("exam")
-    .delete()
-    .eq("id", id);
+  const { data, error } = await supabase.from("exam").delete().eq("id", id);
   if (!error) {
     await logActivitySafe(`Exam item id=${id} deleted.`, "exam", actor);
   }
@@ -1606,14 +1767,14 @@ export const deleteExamItem = async (id, actor) => {
 export const getTeacherSubmissionStats = async (teacherId) => {
   try {
     if (!teacherId) {
-      throw new Error('teacherId is required');
+      throw new Error("teacherId is required");
     }
 
     // 1. Get all assignments for the teacher
     const { data: assignments, error: assignmentsError } = await supabase
-      .from('assignments')
-      .select('id, title, class_id, due_date')
-      .eq('teacher_id', teacherId);
+      .from("assignments")
+      .select("id, title, class_id, due_date")
+      .eq("teacher_id", teacherId);
 
     if (assignmentsError) throw assignmentsError;
     if (!assignments || assignments.length === 0) return [];
@@ -1623,23 +1784,24 @@ export const getTeacherSubmissionStats = async (teacherId) => {
       assignments.map(async (assignment) => {
         // Get total students in the class
         const { count: totalStudents, error: countError } = await supabase
-          .from('student_classes')
-          .select('student_id', { count: 'exact', head: true })
-          .eq('class_id', assignment.class_id);
+          .from("student_classes")
+          .select("student_id", { count: "exact", head: true })
+          .eq("class_id", assignment.class_id);
 
         if (countError) throw countError;
 
         // Get number of submissions for this assignment
         const { count: submissionCount, error: subsError } = await supabase
-          .from('submissions')
-          .select('id', { count: 'exact', head: true })
-          .eq('assignment_id', assignment.id);
+          .from("submissions")
+          .select("id", { count: "exact", head: true })
+          .eq("assignment_id", assignment.id);
 
         if (subsError) throw subsError;
 
-        const submissionRate = totalStudents > 0 
-          ? Math.round((submissionCount / totalStudents) * 100) 
-          : 0;
+        const submissionRate =
+          totalStudents > 0
+            ? Math.round((submissionCount / totalStudents) * 100)
+            : 0;
 
         return {
           assignmentId: assignment.id,
@@ -1649,66 +1811,72 @@ export const getTeacherSubmissionStats = async (teacherId) => {
           totalStudents,
           submissions: submissionCount,
           submissionRate, // percentage
-          isLate: new Date(assignment.due_date) < new Date()
+          isLate: new Date(assignment.due_date) < new Date(),
         };
       })
     );
 
     return results;
   } catch (error) {
-    console.error('Error getting teacher submission stats:', error);
+    console.error("Error getting teacher submission stats:", error);
     return [];
   }
 };
 
-export const getAverageGrade = async ({ studentId, classId, teacherId } = {}) => {
+export const getAverageGrade = async ({
+  studentId,
+  classId,
+  teacherId,
+} = {}) => {
   try {
     if (!studentId && !classId) {
-      throw new Error('Either studentId or classId must be provided');
+      throw new Error("Either studentId or classId must be provided");
     }
 
     if (classId && !teacherId) {
-      throw new Error('teacherId is required when classId is provided');
+      throw new Error("teacherId is required when classId is provided");
     }
 
     let query = supabase
-      .from('grades')
-      .select('grade, submissions!inner(assignment_id, student_id, assignment:assignments!inner(teacher_id))');
+      .from("grades")
+      .select(
+        "grade, submissions!inner(assignment_id, student_id, assignment:assignments!inner(teacher_id))"
+      );
 
     if (studentId) {
-      query = query.eq('submissions.student_id', studentId);
+      query = query.eq("submissions.student_id", studentId);
     }
 
     if (classId) {
       // Get all students in the class
       const { data: classStudents } = await supabase
-        .from('student_classes')
-        .select('student_id')
-        .eq('class_id', classId);
-      
+        .from("student_classes")
+        .select("student_id")
+        .eq("class_id", classId);
+
       if (!classStudents || classStudents.length === 0) {
         return { averageGrade: 0, totalGrades: 0 };
       }
-      
-      const studentIds = classStudents.map(s => s.student_id);
-      query = query.in('submissions.student_id', studentIds);
+
+      const studentIds = classStudents.map((s) => s.student_id);
+      query = query.in("submissions.student_id", studentIds);
     }
 
     // Filter by teacher if class is specified
     if (teacherId) {
-      query = query.eq('submissions.assignment.teacher_id', teacherId);
+      query = query.eq("submissions.assignment.teacher_id", teacherId);
     }
 
     const { data: grades, error } = await query;
-    
+
     if (error) throw error;
     if (!grades || grades.length === 0) {
       return { averageGrade: 0, totalGrades: 0 };
     }
 
     const validGrades = grades
-      .map(g => parseFloat(g.grade))
-      .filter(grade => !isNaN(grade) && grade >= 0 && grade <= 100);
+      .map((g) => parseFloat(g.grade))
+      .filter((grade) => !isNaN(grade) && grade >= 0 && grade <= 100);
 
     if (validGrades.length === 0) {
       return { averageGrade: 0, totalGrades: 0 };
@@ -1719,10 +1887,10 @@ export const getAverageGrade = async ({ studentId, classId, teacherId } = {}) =>
 
     return {
       averageGrade: parseFloat(average.toFixed(2)),
-      totalGrades: validGrades.length
+      totalGrades: validGrades.length,
     };
   } catch (error) {
-    console.error('Error calculating average grade:', error);
+    console.error("Error calculating average grade:", error);
     return { averageGrade: 0, totalGrades: 0, error: error.message };
   }
 };

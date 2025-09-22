@@ -1,5 +1,6 @@
 import React from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import ScrollToTop from "./Components/ScrollToTop";
 import LayoutPage from "./Pages/LayoutPage";
 import HomePage from "./Pages/HomePage";
 import Login from "./Pages/Login";
@@ -59,7 +60,8 @@ import StudentDasboardLayout from "./Pages/StudentDashboardLayout";
 const MyRoutes = () => {
   return (
     <BrowserRouter>
-      <Routes>
+      <ScrollToTop>
+        <Routes>
         <Route path="/" element={<LayoutPage />}>
           <Route index element={<HomePage />} />
           <Route path="/articles" element={<Articles />} />
@@ -147,7 +149,8 @@ const MyRoutes = () => {
           <Route path="settings" element={<TeacherSettings />} />
           <Route path="profile" element={<Profile />} />
         </Route>
-      </Routes>
+        </Routes>
+      </ScrollToTop>
     </BrowserRouter>
   );
 };

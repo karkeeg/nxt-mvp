@@ -52,7 +52,7 @@ const DepartmentDetail = () => {
 
   return (
     <section className="bg-gray-50 min-h-screen py-6">
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4">
         {/* Back to Home Button */}
         <div className="mb-4">
           <button
@@ -95,7 +95,7 @@ const DepartmentDetail = () => {
           </div>
 
           {/* Content Section with Image and Description */}
-          <div className="p-8 md:p-12">
+          <div className="p-6 md:p-8">
             <div className="flex flex-col lg:flex-row gap-8">
               {/* Image on the left */}
               {department.image_url && (
@@ -113,7 +113,7 @@ const DepartmentDetail = () => {
               )}
 
               {/* Description on the right with fixed width */}
-              <div className="w-full lg:w-1/2">
+              <div className="w-full lg:w-1/2 mt-8">
                 <div className="prose prose-lg max-w-none">
                   <p className="text-gray-700 text-lg md:text-xl leading-relaxed">
                     {department.description}
